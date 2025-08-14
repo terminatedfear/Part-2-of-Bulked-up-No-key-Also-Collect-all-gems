@@ -1,0 +1,101 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 150)
+MainFrame.Position = UDim2.new(0.5, -110, 1, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local corner = Instance.new("UICorner", MainFrame)
+corner.CornerRadius = UDim.new(0, 10)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "💎 Gem Collector"
+Title.TextSize = 16
+Title.Parent = MainFrame
+Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 10)
+
+local titleGlow = Instance.new("UIStroke", Title)
+titleGlow.Thickness = 1.5
+titleGlow.Color = Color3.fromRGB(0, 255, 255)
+
+local function createButton(text, yPos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 14
+    btn.Text = text
+    btn.Parent = MainFrame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Thickness = 1.2
+    stroke.Color = Color3.fromRGB(0, 255, 255)
+
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0, 170, 170)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+    end)
+
+    return btn
+end
+
+local AutoButton = createButton("Auto Collect: OFF", 40)
+local OnceButton = createButton("Collect Once", 90)
+
+local autoCollect = false
+
+local function antiRagdoll()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Ragdoll") then
+        char.Ragdoll:Destroy()
+    end
+end
+
+local function collectGems()
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj.Name:lower() == "gem" and obj:IsA("BasePart") then
+            LocalPlayer.Character:PivotTo(obj.CFrame + Vector3.new(0, 3, 0))
+            task.wait(0.1)
+        end
+    end
+end
+
+AutoButton.MouseButton1Click:Connect(function()
+    autoCollect = not autoCollect
+    AutoButton.Text = autoCollect and "Auto Collect: ON" or "Auto Collect: OFF"
+end)
+
+OnceButton.MouseButton1Click:Connect(function()
+    collectGems()
+end)
+
+RunService.Heartbeat:Connect(function()
+    antiRagdoll()
+    if autoCollect then
+        collectGems()
+    end
+end)
+
+TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Position = UDim2.new(0.5, -110, 0.5, -75)}):Play()
